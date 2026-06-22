@@ -87,3 +87,49 @@ def test_handler_create_media_buy_return_type_is_union() -> None:
     # so signatures carry strings — resolve to runtime objects.
     hints = typing.get_type_hints(PlatformHandler.create_media_buy)
     assert hints["return"] == CreateMediaBuyResponse
+
+
+# Issue #950 — buyer_ref is not a spec field on media-buy success responses
+
+
+def test_create_media_buy_success_response_no_buyer_ref() -> None:
+    """CreateMediaBuySuccessResponse must not expose buyer_ref.
+
+    buyer_ref appeared as a spurious non-spec field on the success arm in
+    5.7.0 and was removed before 6.0.  This test pins that removal so it
+    cannot be re-introduced by a future codegen run.
+    """
+    from adcp.types import CreateMediaBuySuccessResponse
+
+    assert "buyer_ref" not in CreateMediaBuySuccessResponse.model_fields
+
+
+def test_update_media_buy_success_response_no_buyer_ref() -> None:
+    """UpdateMediaBuySuccessResponse must not expose buyer_ref.
+
+    Mirrors the create-side regression guard (Issue #950).
+    """
+    from adcp.types import UpdateMediaBuySuccessResponse
+
+    assert "buyer_ref" not in UpdateMediaBuySuccessResponse.model_fields
+
+
+def test_create_media_buy_response1_no_buyer_ref() -> None:
+    """The underlying generated arm CreateMediaBuyResponse1 must not have buyer_ref.
+
+    Validates the generated source directly so the guard holds even if the
+    public alias is re-pointed.
+    """
+    from adcp.types._generated import CreateMediaBuyResponse1
+
+    assert "buyer_ref" not in CreateMediaBuyResponse1.model_fields
+
+
+def test_update_media_buy_response1_no_buyer_ref() -> None:
+    """The underlying generated arm UpdateMediaBuyResponse1 must not have buyer_ref.
+
+    Mirrors the create-side check (Issue #950).
+    """
+    from adcp.types._generated import UpdateMediaBuyResponse1
+
+    assert "buyer_ref" not in UpdateMediaBuyResponse1.model_fields
